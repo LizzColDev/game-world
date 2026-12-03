@@ -1,30 +1,28 @@
 import { useEffect, useState } from 'react';
 import { API_RAWG } from '../services/api';
-
-function useGameById(id){
-	const [gameById, setGame] = useState([]); 	
-	useEffect(() =>{
-		async function getGameById() {
-			try{
-				const {data} = await API_RAWG.get(`games/${id}`, {
-					params: {
-					
-					}	
-				});
-				setGame(data);
-			} catch(error){
-				console.error(error);
-			}
+function useGameById(id) {
+	const [gameById, setGame] = useState(null);
+	useEffect(() => {
+		let active = true;
+		if (!id) {
+			setGame(null);
+			return () => {
+				active = false;
+			};
 		}
-
-
-		getGameById();
-		
+		setGame(null);
+		API_RAWG.get(`games/${encodeURIComponent(id)}`)
+			.then(({ data }) => {
+				if (active) setGame(data);
+			})
+			.catch((error) => {
+				console.error('Could not load game details:', error.message);
+				if (active) setGame(null);
+			});
+		return () => {
+			active = false;
+		};
 	}, [id]);
-
-	return {
-		gameById,
-	};
+	return { gameById };
 }
-
-export {useGameById};
+export { useGameById };

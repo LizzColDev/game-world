@@ -1,30 +1,10 @@
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery } from 'react-query';
 import { API_NEWS_VIDEOGAMES } from '../services/api';
-
-const fetchNews = async () => {
-	try {
-		const {data} = await API_NEWS_VIDEOGAMES.get();
-		console.log(data);
-		return data;
-	} catch(error){
-		console.error(error);
-	}
-};
-
-function useGamesNews(){
-	
-	const queryClient = useQueryClient();
-
-
-	return useQuery('gamesNews', fetchNews, {
-		initialData:() => {
-			return queryClient.getQueryData('gamesNews');
-		},
-		onSuccess: (data) => {
-			queryClient.setQueryData('gamesNews', data);
-		},
-		staleTime: 600000
-	});
+async function fetchNews() {
+	const { data } = await API_NEWS_VIDEOGAMES.get();
+	return Array.isArray(data) ? data : [];
 }
-
-export {useGamesNews};
+function useGamesNews() {
+	return useQuery('gamesNews', fetchNews, { staleTime: 600000 });
+}
+export { useGamesNews };
