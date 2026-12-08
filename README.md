@@ -12,7 +12,7 @@ The build rejects legacy client-visible API key variables so they cannot be embe
 
 Run `npm ci && npm run lint && npm run build && npm start`. Configure `RAWG_API_KEY` in your host environment. The server listens on `PORT` (3000 by default), serves the React build, and handles same-origin `/api/*` routes.
 
-News is disabled by default in production. Enable `NEWS_API_ENABLED=true` and set `NEWS_API_KEY` only if your NewsAPI subscription permits production use. NewsAPI's free Developer plan is restricted to development and testing, and cannot be used in a public deployment: https://newsapi.org/pricing.
+The Render blueprint uses GNews for News. Its free plan allows non-commercial projects, with up to 10 articles per request, a 12-hour delay, and 100 requests per day. Add `GNEWS_API_KEY` as a secret in Render; commercial projects need a paid plan. See https://gnews.io/pricing. The backend caches free-plan results for six hours. NewsAPI's free Developer plan is only for development and testing, so it remains a local option and is not enabled by the Render blueprint: https://newsapi.org/pricing.
 
 The Docker image uses Node 24, runs as a non-root user, contains no frontend build dependencies, and enables a health check. Compose also sets read-only root storage and drops Linux capabilities.
 

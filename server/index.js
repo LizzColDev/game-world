@@ -95,29 +95,39 @@ async function get(url, options = {}) {
 	}
 }
 function cfg(name) {
-	const rawg = name === 'rawg';
-	const base = rawg
-		? process.env.RAWG_BASE_URL || 'https://api.rawg.io/api'
-		: process.env.NEWS_API_URL || 'https://newsapi.org/v2/everything';
-	const url = new URL(base);
-	const expectedHost = rawg ? 'api.rawg.io' : 'newsapi.org';
-	if (url.protocol !== 'https:' || url.hostname !== expectedHost || url.username || url.password)
+	if (name === 'rawg') {
+		const url = new URL(process.env.RAWG_BASE_URL || 'https://api.rawg.io/api');
+		if (url.protocol !== 'https:' || url.hostname !== 'api.rawg.io' || url.username || url.password)
+			throw new Error('Invalid API provider configuration.');
+		url.search = '';
+		url.hash = '';
+		url.pathname = url.pathname.replace(/\/+$/, '');
+		return { base: url, key: process.env.RAWG_API_KEY };
+	}
+
+	const provider = process.env.NEWS_PROVIDER || 'newsapi';
+	if (provider === 'gnews') {
+		const url = new URL('https://gnews.io/api/v4/search');
+		url.searchParams.set('q', 'video games');
+		url.searchParams.set('max', '10');
+		url.searchParams.set('sortby', 'publishedAt');
+		return { base: url, key: process.env.GNEWS_API_KEY, provider };
+	}
+	if (provider !== 'newsapi') throw new Error('Invalid news provider configuration.');
+
+	const url = new URL(process.env.NEWS_API_URL || 'https://newsapi.org/v2/everything');
+	if (url.protocol !== 'https:' || url.hostname !== 'newsapi.org' || url.username || url.password)
 		throw new Error('Invalid API provider configuration.');
 	url.search = '';
 	url.hash = '';
-	if (rawg) url.pathname = url.pathname.replace(/\/+$/, '');
-	else {
-		url.pathname = url.pathname.replace(/\/+$/, '');
-		if (!url.pathname.endsWith('/everything')) url.pathname += '/everything';
-		url.searchParams.set('q', 'video games');
-		url.searchParams.set('sortBy', 'publishedAt');
-		url.searchParams.set('pageSize', '20');
-	}
-	return {
-		base: url,
-		key: rawg ? process.env.RAWG_API_KEY : process.env.NEWS_API_KEY,
-	};
+	url.pathname = url.pathname.replace(/\/+$/, '');
+	if (!url.pathname.endsWith('/everything')) url.pathname += '/everything';
+	url.searchParams.set('q', 'video games');
+	url.searchParams.set('sortBy', 'publishedAt');
+	url.searchParams.set('pageSize', '20');
+	return { base: url, key: process.env.NEWS_API_KEY, provider };
 }
+
 function validRawgParams(params) {
 	const allowed = new Set(['dates', 'ordering', 'genres', 'search', 'page', 'page_size']);
 	for (const [key, value] of params) {
@@ -166,7 +176,7 @@ async function news(requestUrl, request, response, headOnly) {
 	if (!rateLimit(request, response, 12)) return;
 	if (process.env.NODE_ENV === 'production' && process.env.NEWS_API_ENABLED !== 'true')
 		return send(response, 200, [], headOnly);
-	const { base, key } = cfg('news');
+	const { base, key, provider } = cfg('news');
 	if (!key) return send(response, 503, { error: 'News API is not configured.' }, headOnly);
 	const cacheKey = base.href;
 	let data = cached(cacheKey);
@@ -178,15 +188,15 @@ async function news(requestUrl, request, response, headOnly) {
 			const articles = Array.isArray(result.articles) ? result.articles : [];
 			data = articles
 				.filter((article) => article.title && article.title !== '[Removed]' && article.url)
-				.slice(0, 20)
+				.slice(0, provider === 'gnews' ? 10 : 20)
 				.map((article) => ({
 					title: article.title,
-					image: article.urlToImage || null,
+					image: (provider === 'gnews' ? article.image : article.urlToImage) || null,
 					link: article.url,
 					date: article.publishedAt || '',
 					description: (article.description || '').slice(0, 1000),
 				}));
-			cache(cacheKey, data, 10 * 60_000);
+			cache(cacheKey, data, provider === 'gnews' ? 6 * 60 * 60_000 : 10 * 60_000);
 		} catch (error) {
 			return send(response, error.name === 'AbortError' ? 504 : error.status || 502,
 				{ error: error.name === 'AbortError' ? 'News request timed out.' : 'News request failed.' }, headOnly);

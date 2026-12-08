@@ -11,4 +11,8 @@ services:
       - key: RAWG_API_KEY
         sync: false
       - key: NEWS_API_ENABLED
-        value: "false"
+        value: "true"
+      - key: NEWS_PROVIDER
+        value: gnews
+      - key: GNEWS_API_KEY
+        sync: false
