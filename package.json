@@ -32,13 +32,14 @@
 	},
 	"scripts": {
 		"start": "node server/index.js",
-		"build": "react-scripts build",
+		"build": "node scripts/build.js",
 		"test": "react-scripts test",
 		"eject": "react-scripts eject",
 		"predeploy": "npm run build",
 		"deploy": "gh-pages -d build",
 		"dev": "node scripts/dev.js",
-		"serve": "node server/index.js"
+		"serve": "node server/index.js",
+		"lint": "eslint src --ext .js,.jsx"
 	},
 	"eslintConfig": {
 		"extends": [

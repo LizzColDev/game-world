@@ -5,6 +5,7 @@ const { spawn } = require('node:child_process'),
 		...process.env,
 		API_PORT: process.env.API_PORT || '5000',
 		PORT: process.env.PORT || '3000',
+		DISABLE_ESLINT_PLUGIN: 'true',
 	};
 const children = [
 	spawn(process.execPath, [path.join(root, 'server/index.js')], {
@@ -22,16 +23,18 @@ const children = [
 	),
 ];
 let stop = false;
-function shutdown(s) {
+function shutdown(signal) {
 	if (stop) return;
 	stop = true;
-	children.forEach((c) => {
-		if (!c.killed) c.kill(s);
+	children.forEach((child) => {
+		if (!child.killed) child.kill(signal);
 	});
 }
-['SIGINT', 'SIGTERM'].forEach((s) => process.on(s, () => shutdown(s)));
-children.forEach((c) =>
-	c.on('exit', (code) => {
+['SIGINT', 'SIGTERM'].forEach((signal) =>
+	process.on(signal, () => shutdown(signal)),
+);
+children.forEach((child) =>
+	child.on('exit', (code) => {
 		if (!stop && code !== 0) {
 			shutdown('SIGTERM');
 			process.exitCode = code || 1;
