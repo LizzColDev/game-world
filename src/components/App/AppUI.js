@@ -11,6 +11,7 @@ import { NewsContainer } from '../UI/NewsContainer';
 const LazyGameCard = lazy(() => import('../common/GameCard'));
 const LazyNewsImage = lazy(() => import('../UI/NewsCard'));
 function AppUI() {
+	const [visibleNewsCount, setVisibleNewsCount] = React.useState(5);
 	const { setOpenModalByGame } = React.useContext(GameContext);
 	const { data, isLoading, error } = useGames();
 	const {
@@ -38,13 +39,18 @@ function AppUI() {
 				))}
 			</PopularContainer>
 			<SectionNewsUpcoming>
-				<NewsContainer>
+				<NewsContainer
+					hasMore={news.length > visibleNewsCount}
+					onLoadMore={() => setVisibleNewsCount((count) => count + 5)}
+				>
 					{loadingNews ? (
 						<div>Loading...</div>
 					) : errorNews ? (
 						<div>Could not load news. Check NEWS_API_KEY.</div>
+					) : news.length === 0 ? (
+						<p className='news-empty'>News is unavailable for this deployment.</p>
 					) : (
-						news.map((article) => (
+						news.slice(0, visibleNewsCount).map((article) => (
 							<Suspense
 								key={article.link}
 								fallback={<div className="skeleton">Loading...</div>}

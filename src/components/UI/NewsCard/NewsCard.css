@@ -162,3 +162,6 @@ margin: 10px;
     display: flex;
   }
   }
+.news-img, .news-img-mobile {
+  background: linear-gradient(135deg, var(--clr-primary-3), var(--clr-primary-1));
+}

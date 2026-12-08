@@ -19,7 +19,7 @@ function UpcomingContainer(props){
 					</Link>
 				</div>
 				<article className='upcoming-contain'>
-					{props.children}
+					{React.Children.count(props.children) ? props.children : <p className='upcoming-empty'>No upcoming games found.</p>}
 				</article>
 			</section>
 		</>

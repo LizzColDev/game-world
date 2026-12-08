@@ -3,21 +3,23 @@ import { API_RAWG } from '../services/api';
 
 const fetchGames = async () => {
 	const date = new Date();
-	const year = date.getFullYear();
-	const currentMonth = String(date.getMonth() + 1).padStart(2, '0');
-	const day = String(date.getDate()).padStart(2, '0');
-	const currentDate = `${year}-${currentMonth}-${day}`;
-
-	const monthByUpcoming = String(date.getMonth() + 6).padStart(2, '0');
-	const dateByUpcoming = `${year}-${monthByUpcoming}-${day}`;
-	const monthByPopular = String(date.getMonth() - 4).padStart(2, '0');
-	const dateByPopular = `${year}-${monthByPopular}-${day}`;
+	const formatDate = (value) => {
+		const year = value.getFullYear();
+		const month = String(value.getMonth() + 1).padStart(2, '0');
+		const day = String(value.getDate()).padStart(2, '0');
+		return `${year}-${month}-${day}`;
+	};
+	const currentDate = formatDate(date);
+	const upcomingLimit = new Date(date);
+	upcomingLimit.setMonth(upcomingLimit.getMonth() + 12);
+	const popularStart = new Date(date);
+	popularStart.setMonth(popularStart.getMonth() - 4);
 
 	try {
 		const upcomingGamesResponse = await API_RAWG.get('games', {
 			params: {
-				ordering: '-added',
-				dates: `${currentDate},${dateByUpcoming}`,
+				ordering: 'released',
+				dates: `${currentDate},${formatDate(upcomingLimit)}`,
 			},
 		});
 		const rankingGamesResponse = await API_RAWG.get('games', {
@@ -27,8 +29,8 @@ const fetchGames = async () => {
 		});
 		const popularGamesResponse = await API_RAWG.get('games', {
 			params: {
-				ordering: '-rating_top',
-				dates: `${dateByPopular},${currentDate}`,
+				ordering: '-rating',
+				dates: `${formatDate(popularStart)},${currentDate}`,
 			},
 		});
 

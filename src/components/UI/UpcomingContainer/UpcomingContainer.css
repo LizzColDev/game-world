@@ -1,14 +1,11 @@
 .upcoming-container {
-  display: none;
-  padding-left: 6px;
+  display: block;
+  padding: 12px;
   margin-top: 12px;
-  background-image: url('https://img.freepik.com/free-vector/christmas-sparkling-particles-wallpaper_23-2148342939.jpg?w=1060&t=st=1678639768~exp=1678640368~hmac=13ad3751710c6c58d1ad311efdb3a14a94738fddc94428142f4b1abf48f122cd');
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
-  height: 800px;
+  background: linear-gradient(155deg, var(--clr-primary-2), var(--clr-primary-3));
+  height: 440px;
   box-shadow: 0px 0px 20px 8px rgb(0 0 0 / 50%);
-  width: 30%;
+  width: 100%;
 }
 
 .upcoming-header{
@@ -28,7 +25,7 @@
   overflow-x: hidden;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
-  height: 700px;
+  height: 340px;
   
 }
 
@@ -58,7 +55,16 @@ text-align: center;
     margin-bottom: 6px;
   }
   .upcoming-container {
-    display: block;
+    width: 30%;
+    height: 800px;
+  }
+  .upcoming-contain {
+    height: 700px;
   }
 
+}
+.upcoming-empty {
+  padding: 1rem;
+  color: var(--clr-white);
+  text-align: center;
 }

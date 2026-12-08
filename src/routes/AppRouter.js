@@ -8,6 +8,7 @@ import { HomePage } from '../components/pages/HomePage';
 import { GameContext } from '../GameContext/GameProvider';
 import { ModalByGame } from '../components/UI/Modal/modalByGame';
 import { NavHeader } from '../components/UI/NavHeader';
+import { Footer } from '../components/UI/Footer';
 import { useGames } from '../GameContext/useDataGames';
 import { GamesByGenresPage } from '../components/pages/GamesByGenresPage';
 function AppRouter() {
@@ -44,6 +45,7 @@ function AppRouter() {
 				<Route path="/news" element={<NewsPage />} />
 				<Route path="*" element={<NotFoundPage />} />
 			</Routes>
+			<Footer />
 			{openModalByGame && gameById && <ModalByGame />}
 		</Router>
 	);

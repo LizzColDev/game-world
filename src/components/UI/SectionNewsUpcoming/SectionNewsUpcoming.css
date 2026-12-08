@@ -1,10 +1,12 @@
 .section-news-upcoming{
     display: flex;
+    flex-direction: column;
     width: 100%;
     gap: 12px;
 }
 @media screen and (min-width: 768px) {
     .section-news-upcoming{
+        flex-direction: row;
         max-width: 1280px;
         margin: 0 auto;
     }

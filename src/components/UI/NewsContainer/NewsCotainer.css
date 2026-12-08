@@ -40,3 +40,16 @@
     flex-direction: row-reverse;
     }
   }
+.news-load-more {
+  align-self: center;
+  margin: 18px auto 4px;
+  min-height: 36px;
+  padding: 6px 16px;
+}
+
+.news-empty {
+  margin: 20px auto;
+  padding: 0 16px;
+  color: var(--clr-grey-8);
+  text-align: center;
+}

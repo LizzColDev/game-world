@@ -1,18 +1,16 @@
 import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import './NewsCard.css';
-import { useIntersectionObserver } from '../../../GameContext/useIntersectionObserver';
 import { Card } from 'react-bootstrap';
 
 function NewsCard(props) {
 	const newsDate = new Date(props.date);
 	const formattedDate = newsDate.toDateString();
-	let imgSrc = props.src
+	const imgSrc = props.src
 		? props.src
-		: 'https://cdn-icons-png.flaticon.com/512/7205/7205615.png';
+		: '/news-placeholder.svg';
 	const [isMobile, setIsMobile] = React.useState(false);
 
-	const { imgRef } = useIntersectionObserver(props);
 
 	let domain = '';
 	try {
@@ -30,9 +28,13 @@ function NewsCard(props) {
 		<Card className={`${isMobile ? 'mobile-news-section' : 'news-section'}`}>
 			<Card.Img
 				className={`${isMobile ? 'news-img-mobile' : 'news-img'}`}
-				ref={imgRef}
 				loading='lazy'
 				src={imgSrc}
+				alt={props.name || 'News article'}
+				onError={(event) => {
+					event.currentTarget.onerror = null;
+					event.currentTarget.src = '/news-placeholder.svg';
+				}}
 			/>
 			<Card.Body className={`${isMobile ? 'info-news-mobile' : 'info-news'}`}>
 				<Card.Title className='title-news'>{props.name}</Card.Title>
