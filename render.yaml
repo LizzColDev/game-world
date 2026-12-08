@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: game-world
+    runtime: docker
+    plan: free
+    branch: dev
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: RAWG_API_KEY
+        sync: false
+      - key: NEWS_API_ENABLED
+        value: "false"
